@@ -1,17 +1,33 @@
-import { useContext } from "react"
-import { WeatherContext } from "../../context/FormContext"
+import { useDebounce } from 'use-debounce';
+import { useState, useEffect } from 'react';
 
-function WeatherForm() {
-    const { city, editCity, searchCity } = useContext(WeatherContext) //Para poder usar el contexto
+function WeatherForm({ city, searchCity, editCity }) {
+    const [text, setText] = useState('');
+    const [value] = useDebounce(text, 3000);
+
+    useEffect(() => {
+        editCity(text)
+    }, [value]) // cuando se ejecute value, se lanza el useEffect
+
+    const handleSubmit = e => {
+        e.preventDefault();
+        searchCity(text)
+    }
 
     return (
-        <>
-            <form onSubmit={searchCity}>
-                <label for="search">Buscar ciudad</label>
-                <input onChange={(e) => editCity(e.target.value)} type="text" value={city} id="search" placeholder="Madrid"></input>
-                <button type="submit">Buscar</button>
-            </form>
-        </>
+        <form className="search-form" onSubmit={handleSubmit}>
+            <label className="sr-only" htmlFor="search">Buscar ciudad</label>
+            <span className="search-icon" aria-hidden="true">⌕</span>
+            <input
+                onChange={(e) => setText(e.target.value)}
+                defaultValue={city}
+                type="text"
+                id="search"
+                placeholder="Escribe una ciudad…"
+                autoComplete="off"
+            />
+            <button type="submit">Buscar <span aria-hidden="true">→</span></button>
+        </form>
     )
 }
 

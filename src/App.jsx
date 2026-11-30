@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import WeatherForm from './components/weatherForm/WeatherForm'
 import WeatherCard from './components/weatherCard/WeatherCard'
 import WeatherList from './components/weatherList/WeatherList'
-import { WeatherContext } from './context/FormContext'
 import fetchWeatherAPI from "./utils/fetchWeatherAPI.js"
 import "./app.css"
 
@@ -10,43 +9,58 @@ import "./app.css"
 function App() {
 
   const [city, editCity] = useState("Madrid")
-  const [showError, editShowError] = useState(false)
-  const [showErrorMessage, editShowErrorMessage] = useState("")
-  const [weatherJSON, editWeatherJSON] = useState({})
+  const [cityWeatherData, editCityWeatherData] = useState({})
 
-  async function searchCity(event) {
-    event.preventDefault()
-
-    if (city.trim() === "") {
-      editShowError(true)
-      editShowErrorMessage("Introduce una ciudad")
-    } else {
-      editShowError(false)
-      editShowErrorMessage("")
-      editWeatherJSON(await fetchWeatherAPI(city))
+  useEffect(() => {
+    const initialCharge = async () => {
+      try {
+        const cityWeatherDataFormated = await fetchWeatherAPI(city)
+        editCityWeatherData(cityWeatherDataFormated)
+      } catch (e) {
+        editCityWeatherData({})
+        console.error(e)
+      }
     }
+    initialCharge()
+  }, [city])
+
+  function searchCity(city) {
+    console.log("*************************************");
+    console.log(city);
+    alert(city);
+    editCity(city);
   }
 
-  // useEffect(() => {
-  //   fetchWeatherAPI("Madrid")
-  // }, [])
+  const weatherClass = cityWeatherData.weather
+    ? cityWeatherData.weather.toLowerCase()
+    : 'soft'
+
 
   return (
-    <main>
-      {
-        showError ? showErrorMessage : null
-      }
-      <WeatherContext.Provider value={{ city, editCity, searchCity, weatherJSON }}>
-        <WeatherForm />
-        <section>
-          <div>
-            <WeatherCard />
-          </div>
-          <div>
-            <WeatherList />
-          </div>
+    <main className={`app-shell weather-${weatherClass}`}>
+      <div className="page-content">
+        <header className="intro">
+          <p className="intro-kicker">Pronóstico bonito, día bonito</p>
+          <h1>¿Qué tiempo hace?</h1>
+          <p>Busca una ciudad y mira qué tiene preparado el cielo.</p>
+        </header>
+
+        <WeatherForm
+          city={city}
+          editCity={editCity}
+          searchCity={searchCity}
+        />
+
+        <section className="weather-layout" aria-label="Pronóstico del tiempo">
+          <article className="weather-panel current-panel">
+            <WeatherCard cityWeatherData={cityWeatherData} />
+          </article>
+          <article className="weather-panel forecast-panel">
+            <WeatherList cityWeatherData={cityWeatherData} />
+          </article>
         </section>
-      </WeatherContext.Provider>
+        <p className="footer-note">Hecho con un poquito de magia meteorológica ✦</p>
+      </div>
     </main>
   )
 }

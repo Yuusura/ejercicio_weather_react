@@ -1,19 +1,20 @@
-import { cleanData } from "./cleanData"
-
 async function fetchWeatherAPI(city) {
     try {
-        const res = await fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city},ES&appid=${import.meta.env.VITE_OPEN_WEATHER_API_KEY}`)
-
-        // esperamos los datos de la api
+        const res = await fetch(`https://api.openweathermap.org/data/2.5/forecast?units=metric&q=${city}&appid=${import.meta.env.VITE_OPEN_WEATHER_API_KEY}`)
         const data = await res.json()
-
-        //le pasamos los datos de la api a una funcion que nos limpia los datos inecesarios y solo nos muestra los parametros necesarios y para el dia y la hora que toca
-        const dataCleaned = cleanData(data.list)
-
-        //por hacer para mañana, devolver los datos una vez hayamos visto que datos de la api realemente nos queremos queda (nombre,temperatura,hora,etc)
-
-        //return dataCleaned
-        console.log(dataCleaned)
+        console.log(data);
+        if (data.cod === "404") {
+            return data //{"cod": "404", "message": "city not found"}
+        }
+        return {
+            city: data.city.name,
+            date: data.list[0].dt_txt.split(" ")[0],
+            time: data.list[0].dt_txt.split(" ")[1],
+            temp: data.list[0].main.temp,
+            weather: data.list[0].weather[0].main,
+            description: data.list[0].weather[0].description,
+            nextDays: data.list,
+        }
     } catch (e) {
         console.error(e);
     }
